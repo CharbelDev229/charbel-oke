@@ -1,25 +1,105 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Charbel Oke — Développeur full stack & designer UI/UX</title>
+    <meta
+      name="description"
+      content="Portfolio de Charbel Oke, développeur full stack et designer UI/UX basé à Abomey-Calavi (Bénin) : sites web, applications mobiles, design d'interfaces et IoT."
+    />
+    <meta name="author" content="Charbel Oke" />
+    <meta name="theme-color" content="#f4f1ea" />
+    <link rel="canonical" href="https://charbel-oke.vercel.app/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-<head>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-0V2RYNFEF8"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag() { dataLayer.push(arguments); }
-    gtag('js', new Date());
+    <!-- Partage (Open Graph / X) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Charbel Oke" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:url" content="https://charbel-oke.vercel.app/" />
+    <meta property="og:title" content="Charbel Oke — Développeur full stack & designer UI/UX" />
+    <meta
+      property="og:description"
+      content="Sites web, applications mobiles, design d'interfaces et IoT — du Figma au déploiement. Basé à Abomey-Calavi, Bénin."
+    />
+    <meta property="og:image" content="https://charbel-oke.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Charbel Oke — Développeur full stack & designer UI/UX" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Charbel Oke — Développeur full stack & designer UI/UX" />
+    <meta
+      name="twitter:description"
+      content="Sites web, applications mobiles, design d'interfaces et IoT — du Figma au déploiement."
+    />
+    <meta name="twitter:image" content="https://charbel-oke.vercel.app/og.png" />
 
-    gtag('config', 'G-0V2RYNFEF8');
-  </script>
-  <meta charset="UTF-8" />
-  <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portfolio OKE</title>
-</head>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Charbel Oke",
+        "alternateName": "OKE Houénagnon Charbel Lajoie",
+        "jobTitle": "Développeur full stack & designer UI/UX",
+        "url": "https://charbel-oke.vercel.app/",
+        "image": "https://charbel-oke.vercel.app/images/charbel-oke.webp",
+        "email": "mailto:charbeloke77@gmail.com",
+        "address": { "@type": "PostalAddress", "addressLocality": "Abomey-Calavi", "addressCountry": "BJ" },
+        "alumniOf": "INSTI Lokossa — UNSTIM",
+        "knowsLanguage": ["fr", "en"],
+        "sameAs": ["https://github.com/CharbelDev229", "https://www.linkedin.com/in/charbel-oke-4bbbbb282"]
+      }
+    </script>
 
-<body>
-  <div id="root"></div>
-  <script type="module" src="/src/main.jsx"></script>
-</body>
+    <!-- Thème appliqué avant l'affichage (pas de flash) -->
+    <script>
+      try {
+        if (localStorage.getItem('co-theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#12110e');
+        }
+      } catch (e) {}
+    </script>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="/images/charbel-oke.webp"
+      imagesrcset="/images/charbel-oke-640.webp 640w, /images/charbel-oke-1080.webp 1080w, /images/charbel-oke-1600.webp 1600w, /images/charbel-oke-1920.webp 1920w, /images/charbel-oke-2400.webp 2400w"
+      imagesizes="(max-aspect-ratio: 4/5) 75vh, 100vw"
+      type="image/webp"
+      fetchpriority="high"
+    />
+
+    <!-- Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0V2RYNFEF8"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag('js', new Date());
+      gtag('config', 'G-0V2RYNFEF8');
+    </script>
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <p style="padding: 24px; font-family: sans-serif">
+        Charbel Oke — développeur full stack & designer UI/UX, Abomey-Calavi (Bénin). Contact :
+        <a href="mailto:charbeloke77@gmail.com">charbeloke77@gmail.com</a>
+      </p>
+    </noscript>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
 </html>

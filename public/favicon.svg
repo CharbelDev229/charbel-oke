@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>
+    .bg { fill: #16140f; }
+    .fg { fill: #f4f1ea; }
+    @media (prefers-color-scheme: dark) { .bg { fill: #f4f1ea; } .fg { fill: #16140f; } }
+  </style>
+  <circle class="bg" cx="32" cy="32" r="32"/>
+  <text class="fg" x="32" y="42" text-anchor="middle" font-family="'Instrument Serif', Georgia, 'Times New Roman', serif" font-style="italic" font-size="30" letter-spacing="-1">CO</text>
+  <circle cx="49" cy="17" r="4" fill="#b5441b"/>
+</svg>
