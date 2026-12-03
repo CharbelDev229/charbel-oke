@@ -1,220 +1,148 @@
-import React, { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useLanguage } from '../i18n/language';
+import { useContent } from '../content/content';
+import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from '../motion/gsap';
+import { getLenis, scrollToTarget } from '../motion/scroll';
 import ThemeToggle from './ThemeToggle';
-import cvFile from '../assets/CV_OKE.pdf';
-import { useLanguage } from '../context/LanguageContext';
 
-const Header = () => {
-  const { t, language, toggleLanguage } = useLanguage();
-  const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
+const NAV = [
+  ['work', '#travaux'],
+  ['about', '#a-propos'],
+  ['journey', '#parcours'],
+  ['contact', '#contact'],
+];
 
+export default function Header() {
+  const { t, lang, toggle } = useLanguage();
+  const { content } = useContent();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const header = useRef(null);
+  const menu = useRef(null);
+  const [open, setOpen] = useState(false);
+
+  const go = (event, hash) => {
+    event.preventDefault();
+    setOpen(false);
+    if (pathname === '/') scrollToTarget(hash);
+    else navigate(`/${hash}`);
+  };
+
+  const goHome = (event) => {
+    setOpen(false);
+    if (pathname === '/') {
+      event.preventDefault();
+      scrollToTarget(0);
+    }
+  };
+
+  // En-tête qui se masque en descendant et réapparaît en remontant.
+  useGSAP(
+    () => {
+      const el = header.current;
+      ScrollTrigger.create({
+        start: 'top top-=140',
+        end: 'max',
+        onUpdate: (self) => el.classList.toggle('is-hidden', self.direction === 1),
+        onLeaveBack: () => el.classList.remove('is-hidden'),
+      });
+      ScrollTrigger.create({
+        start: 8,
+        end: 'max',
+        onToggle: (self) => el.classList.toggle('is-scrolled', self.isActive),
+      });
+    },
+    { scope: header, dependencies: [pathname], revertOnUpdate: true },
+  );
+
+  // Menu mobile : verrouille le défilement et anime les liens.
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 50);
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    const lenis = getLenis();
+    if (open) {
+      lenis?.stop();
+      document.body.style.overflow = 'hidden';
+      if (!prefersReducedMotion()) {
+        gsap.fromTo(
+          menu.current.querySelectorAll('.menu__link'),
+          { yPercent: 110 },
+          { yPercent: 0, duration: 0.9, stagger: 0.06, ease: 'expo.out', delay: 0.15 },
+        );
+      }
+      const onKey = (e) => e.key === 'Escape' && setOpen(false);
+      window.addEventListener('keydown', onKey);
+      return () => window.removeEventListener('keydown', onKey);
+    }
+    lenis?.start();
+    document.body.style.overflow = '';
+    return undefined;
+  }, [open]);
 
   return (
     <>
-      <header className={`header ${scrolled ? 'scrolled' : ''}`}>
-        <div className="header-inner">
-          {/* Logo */}
-          <a href="#" className="logo">Portfolio.</a>
+      <a className="skip-link" href="#main">
+        {t.a11y.skip}
+      </a>
+      <header className={`site-header${open ? ' is-open' : ''}`} ref={header}>
+        <div className="site-header__inner">
+          <Link to="/" className="brand" onClick={goHome} aria-label={t.a11y.home}>
+            <span className="brand__mark" aria-hidden="true">
+              CO
+            </span>
+            <span className="brand__name">{content.profile.name}</span>
+          </Link>
 
-          {/* Desktop navigation */}
-          <nav className="nav">
-            <ul className="nav-list">
-              <li><a href="#hero">{t.nav.home}</a></li>
-              <li><a href="#about">{t.nav.about}</a></li>
-              <li><a href="#skills">Compétences</a></li>
-              <li><a href="#services">{t.nav.services}</a></li>
-              <li><a href="#portfolio">{t.nav.portfolio}</a></li>
-              <li><a href="#contact">{t.nav.contact}</a></li>
-              <li>
-                <a href={cvFile} download className="nav-btn">{t.nav.cv}</a>
-              </li>
-              <li>
-                <button onClick={toggleLanguage} className="lang-btn">
-                  {language.toUpperCase()}
-                </button>
-              </li>
-              <li><ThemeToggle /></li>
-            </ul>
+          <nav className="nav" aria-label="Navigation principale">
+            {NAV.map(([key, hash]) => (
+              <a key={key} href={`/${hash}`} onClick={(e) => go(e, hash)} className="nav__link">
+                {t.nav[key]}
+              </a>
+            ))}
           </nav>
 
-          {/* Burger button (mobile) */}
-          <button
-            className="burger"
-            onClick={() => setMenuOpen(!menuOpen)}
-          >
-            {menuOpen ? '✕' : '☰'}
-          </button>
+          <div className="site-header__actions">
+            <button type="button" className="lang-btn" onClick={toggle} aria-label={t.a11y.lang} title={t.a11y.lang}>
+              <span className={lang === 'fr' ? 'is-current' : ''}>FR</span>
+              <span aria-hidden="true">/</span>
+              <span className={lang === 'en' ? 'is-current' : ''}>EN</span>
+            </button>
+            <ThemeToggle />
+            <a className="header-cv" href={content.profile.cv_url} download>
+              {t.nav.cv}
+            </a>
+            <button
+              type="button"
+              className="menu-btn"
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              aria-label={open ? t.nav.close : t.nav.menu}
+              onClick={() => setOpen((o) => !o)}
+            >
+              <span className="menu-btn__label">{open ? t.nav.close : t.nav.menu}</span>
+              <span className="menu-btn__icon" aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* Mobile menu */}
-      <div className={`mobile-menu ${menuOpen ? 'open' : ''}`}>
-        <a onClick={() => setMenuOpen(false)} href="#hero">{t.nav.home}</a>
-        <a onClick={() => setMenuOpen(false)} href="#about">{t.nav.about}</a>
-        <a onClick={() => setMenuOpen(false)} href="#skills">Compétences</a>
-        <a onClick={() => setMenuOpen(false)} href="#services">{t.nav.services}</a>
-        <a onClick={() => setMenuOpen(false)} href="#portfolio">{t.nav.portfolio}</a>
-        <a onClick={() => setMenuOpen(false)} href="#contact">{t.nav.contact}</a>
-
-        <a href={cvFile} download className="mobile-cv">📄 {t.nav.cv}</a>
-
-        <button onClick={toggleLanguage} className="lang-btn">
-          {language.toUpperCase()}
-        </button>
-
-        <ThemeToggle />
+      <div id="mobile-menu" className={`menu${open ? ' is-open' : ''}`} ref={menu} aria-hidden={!open} inert={!open}>
+        <nav className="menu__nav">
+          {NAV.map(([key, hash], i) => (
+            <a key={key} href={`/${hash}`} onClick={(e) => go(e, hash)} className="menu__item">
+              <span className="menu__index">0{i + 1}</span>
+              <span className="menu__mask">
+                <span className="menu__link">{t.nav[key]}</span>
+              </span>
+            </a>
+          ))}
+        </nav>
+        <div className="menu__foot">
+          <a href={`mailto:${content.profile.email}`}>{content.profile.email}</a>
+          <a href={content.profile.cv_url} download>
+            {t.hero.cv}
+          </a>
+        </div>
       </div>
-
-      {/* Styles */}
-      <style>{`
-        .header {
-          position: fixed;
-          top: 0;
-          width: 100%;
-          z-index: 1000;
-          padding: 15px 0;
-          transition: 0.3s;
-        }
-
-        .header.scrolled {
-          background: rgba(10,10,10,0.8);
-          backdrop-filter: blur(10px);
-          padding: 10px 0;
-        }
-
-        [data-theme="light"] .header.scrolled {
-          background: rgba(255,255,255,0.9);
-        }
-
-        /* Replaces .container to avoid global conflicts */
-        .header-inner {
-          max-width: 1200px;
-          margin: 0 auto;
-          padding: 0 24px;
-          display: flex; /* FORCE FLEX ROW */
-          flex-direction: row; /* FORCE ROW */
-          justify-content: space-between;
-          align-items: center;
-          width: 100%;
-        }
-
-        .logo {
-          font-size: 1.8rem;
-          font-weight: 700;
-          background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-          white-space: nowrap;
-        }
-
-        .nav-list {
-          display: flex;
-          gap: 20px;
-          align-items: center;
-          margin: 0;
-          padding: 0;
-        }
-
-        .nav-list a {
-          position: relative;
-          opacity: 0.8;
-          text-decoration: none; /* Ensure no underline issues */
-        }
-
-        .nav-list a:hover {
-          opacity: 1;
-          color: var(--primary-color);
-        }
-
-        .nav-btn {
-          padding: 8px 16px;
-          border: 1px solid var(--primary-color);
-          border-radius: 20px;
-          color: var(--primary-color);
-          text-decoration: none;
-        }
-
-        .lang-btn {
-          border: 1px solid var(--glass-border);
-          background: transparent;
-          padding: 5px 10px;
-          border-radius: 5px;
-          cursor: pointer;
-        }
-
-        /* Burger */
-        .burger {
-          display: none;
-          font-size: 2rem;
-          background: none;
-          border: none;
-          cursor: pointer;
-          color: var(--text-color);
-        }
-
-        /* Mobile menu */
-        .mobile-menu {
-          position: fixed;
-          inset: 0;
-          background: rgba(5, 5, 5, 0.98); /* Deep dark for dark mode */
-          backdrop-filter: blur(15px);
-          display: flex;
-          flex-direction: column;
-          gap: 30px; /* More spacing for wider tap targets */
-          padding: 100px 40px;
-          transform: translateX(100%);
-          transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-          z-index: 999;
-          overflow-y: auto;
-        }
-
-        .mobile-menu.open {
-          transform: translateX(0);
-        }
-
-        /* Light Mode Mobile Menu */
-        [data-theme="light"] .mobile-menu {
-           background: rgba(255, 255, 255, 0.98);
-           color: #0f172a;
-        }
-
-        .mobile-menu a,
-        .mobile-menu button {
-          font-size: 1.5rem; /* Larger text for mobile */
-          font-weight: 600;
-          color: var(--text-color);
-          background: none;
-          border: none;
-          text-align: left;
-          padding: 10px 0; /* Larger tap area */
-          border-bottom: 1px solid rgba(255,255,255,0.05); /* Separators */
-        }
-        
-        [data-theme="light"] .mobile-menu a,
-        [data-theme="light"] .mobile-menu button {
-            color: #0f172a;
-            border-bottom: 1px solid rgba(0,0,0,0.05);
-        }
-
-        .mobile-menu a:hover,
-        .mobile-menu button:hover {
-            color: var(--primary-color);
-            padding-left: 10px; /* Slide effect on hover */
-            transition: all 0.2s ease;
-        }
-
-        @media (max-width: 768px) {
-          .nav { display: none; }
-          .burger { display: block; }
-        }
-      `}</style>
     </>
   );
-};
-
-export default Header;
+}
